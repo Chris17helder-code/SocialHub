@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Hub</title>
+  <style>
+    :root {
+      --fb-blue: #1877f2;
+      --fb-blue-dark: #1464d1;
+      --fb-bg: #f0f2f5;
+      --fb-card: #ffffff;
+      --fb-text: #050505;
+      --fb-muted: #65676b;
+      --fb-border: #dadde1;
+      --fb-hover: #f2f3f5;
+      --fb-online: #31a24c;
+      --fb-badge: #e41e3f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--fb-bg);
+      color: var(--fb-text);
+    }
+
+    /* Tela inicial de login / cadastro ao abrir o app */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: var(--fb-bg);
+    }
+
+    .auth-screen.hidden {
+      display: none;
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--fb-card);
+      border: 1px solid var(--fb-border);
+      border-radius: 14px;
+      padding: 22px 18px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .auth-brand {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--fb-blue);
+      letter-spacing: -0.03em;
+      margin: 0 0 6px;
+      text-align: center;
+    }
+
+    .auth-subtitle {
+      margin: 0 0 16px;
+      color: var(--fb-muted);
+      font-size: 13.5px;
+      text-align: center;
+    }
+
+    .auth-mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--fb-border);
+      background: #f0f2f5;
+      color: var(--fb-text);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: #e7f3ff;
+      color: var(--fb-blue);
+      border-color: #b6d8ff;
+    }
+
+    .auth-error {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: #ffebe8;
+      border: 1px solid #f7b8b0;
+      color: #a81508;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .auth-error.show {
+      display: block;
+    }
+
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      background: var(--fb-bg);
+      min-height: 100vh;
+      padding-bottom: 36px;
+      display: none;
+    }
+
+    .app-shell.active {
+      display: block;
+    }
+
+    .fb-header {
+      background: var(--fb-card);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .fb-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 6px;
+    }
+
+    .fb-logo {
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--fb-blue);
+      letter-spacing: -0.03em;
+      margin: 0;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .fb-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #e4e6eb;
+      border: none;
+      color: var(--fb-text);
+      font-size: 17px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-circle-btn:hover {
+      background: #d8dadf;
+    }
+
+    .fb-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-bottom: 1px solid var(--fb-border);
+    }
+
+    .fb-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 9px 2px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--fb-muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      position: relative;
+    }
+
+    .fb-tab.active {
+      color: var(--fb-blue);
+      border-bottom-color: var(--fb-blue);
+    }
+
+    .tab-pill {
+      position: absolute;
+      top: 4px;
+      right: 8px;
+      background: var(--fb-badge);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      line-height: 1.2;
+    }
+
+    .search-bar-wrap {
+      display: none;
+      padding: 8px 14px 10px;
+      background: var(--fb-card);
+      border-bottom: 1px solid var(--fb-border);
+    }
+
+    .search-bar-wrap.open {
+      display: block;
+    }
+
+    .search-bar-wrap input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--fb-border);
+      background: #f0f2f5;
+      font-size: 14px;
+    }
+
+    .fb-card {
+      background: var(--fb-card);
+      margin-top: 8px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+    }
+
+    .composer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #d8dadf;
+      flex-shrink: 0;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .online-dot-badge {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--fb-online);
+      border: 2px solid #fff;
+      position: absolute;
+      bottom: 0;
+      right: 0;
+    }
+
+    .composer-trigger {
+      flex: 1;
+      text-align: left;
+      background: #f0f2f5;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 15px;
+      color: var(--fb-text);
+      cursor: pointer;
+    }
+
+    .composer-trigger:hover {
+      background: #e4e6eb;
+    }
+
+    .photo-shortcut {
+      background: transparent;
+      border: none;
+      color: var(--fb-muted);
+      font-weight: 600;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .photo-shortcut:hover {
+      background: var(--fb-hover);
+    }
+
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .post-author-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .post-name {
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .verified-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--fb-blue);
+      color: #fff;
+      font-size: 10px;
+    }
+
+    .post-meta {
+      font-size: 12px;
+      color: var(--fb-muted);
+    }
+
+    .post-body-text {
+      margin: 0 0 10px;
+      font-size: 15px;
+      line-height: 1.42;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .post-media-box img,
+    .post-media-box video {
+      width: 100%;
+      max-height: 440px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #000;
+      display: block;
+    }
+
+    .post-stats {
+      display: flex;
+      justify-content: space-between;
+      color: var(--fb-muted);
+      font-size: 13px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--fb-border);
+    }
+
+    .post-actions-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-top: 4px;
+    }
+
+    .post-action-btn {
+      background: transparent;
+      border: none;
+      padding: 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--fb-muted);
+      cursor: pointer;
+    }
+
+    .post-action-btn:hover {
+      background: var(--fb-hover);
+    }
+
+    .post-action-btn.liked {
+      color: var(--fb-blue);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .top-action-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fb-muted);
+      margin: 10px 0 4px;
+    }
+
+    .input-control,
+    .textarea-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--fb-border);
+      background: #f0f2f5;
+      color: var(--fb-text);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .textarea-control {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: none;
+      background: var(--fb-blue);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-btn:hover {
+      background: var(--fb-blue-dark);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--fb-border);
+      background: #e4e6eb;
+      color: var(--fb-text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .secondary-btn.blue-soft {
+      background: #e7f3ff;
+      color: var(--fb-blue);
+      border-color: #b6d8ff;
+    }
+
+    .user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #ebedf0;
+    }
+
+    .user-row:last-child {
+      border-bottom: none;
+    }
+
+    .user-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rooms-directory {
+      display: none;
+      background: #f7f8fa;
+      border: 1px solid var(--fb-border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .rooms-directory.open {
+      display: block;
+    }
+
+    .room-card-item {
+      background: #fff;
+      border: 1px solid #e4e6eb;
+      border-radius: 8px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .room-card-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .room-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 0 10px;
+    }
+
+    .room-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--fb-border);
+      background: #f0f2f5;
+      color: var(--fb-text);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .room-pill.active {
+      background: var(--fb-blue);
+      color: #fff;
+      border-color: var(--fb-blue);
+    }
+
+    .password-gate-box {
+      display: none;
+      background: #fff8e6;
+      border: 1px solid #f2cf7e;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .password-gate-box.open {
+      display: block;
+    }
+
+    .chat-box {
+      max-height: 300px;
+      overflow-y: auto;
+      background: #f0f2f5;
+      border-radius: 10px;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .msg-bubble {
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 11px;
+      border: 1px solid #e4e6eb;
+    }
+
+    .msg-bubble.mine {
+      background: #e7f3ff;
+      border-color: #c2defc;
+    }
+
+    .msg-sender {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .msg-text {
+      font-size: 14px;
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .msg-media {
+      margin-top: 6px;
+    }
+
+    .msg-media video,
+    .msg-media img {
+      width: 100%;
+      max-height: 220px;
+      border-radius: 8px;
+      background: #000;
+      display: block;
+    }
+
+    .download-btn {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: var(--fb-blue);
+      color: #fff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+
+    .create-room-box {
+      display: none;
+      background: #f7f8fa;
+      border: 1px solid var(--fb-border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .create-room-box.open {
+      display: block;
+    }
+
+    .friend-check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 14px;
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    .muted-note {
+      color: var(--fb-muted);
+      font-size: 13px;
+      margin: 4px 0 0;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1c1e21;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 90;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <!-- TELA INICIAL AO ABRIR O APLICATIVO: NOME E SENHA DO USUÁRIO (SEM USUÁRIOS IGUAIS) -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-box">
+      <h1 class="auth-brand">Social Hub</h1>
+      <p id="authSubtitle" class="auth-subtitle">Crie sua conta única ou entre com seu nome e senha.</p>
+
+      <div class="auth-mode-switch">
+        <button type="button" id="modeRegisterBtn" class="mode-btn active">Criar conta</button>
+        <button type="button" id="modeLoginBtn" class="mode-btn">Já tenho conta</button>
+      </div>
+
+      <label class="field-label" for="authUsernameInput">Nome do usuário</label>
+      <input id="authUsernameInput" type="text" class="input-control" placeholder="Digite seu nome de usuário" autocomplete="username" />
+
+      <label class="field-label" for="authPasswordInput">Senha do usuário</label>
+      <input id="authPasswordInput" type="password" class="input-control" placeholder="Digite sua senha" autocomplete="current-password" />
+
+      <button type="button" id="btnAuthSubmit" class="primary-btn">Criar Conta e Entrar</button>
+
+      <div id="authErrorBox" class="auth-error"></div>
+    </div>
+  </div>
+
+  <!-- APLICATIVO PRINCIPAL -->
+  <div id="appShell" class="app-shell">
+    <header class="fb-header">
+      <div class="fb-top-bar">
+        <h1 class="fb-logo">Social Hub</h1>
+        <div class="fb-top-actions">
+          <button type="button" class="icon-circle-btn" id="btnTopPlus" title="Nova publicação">+</button>
+          <button type="button" class="icon-circle-btn" id="btnTopSearch" title="Pesquisar">🔍</button>
+          <button type="button" class="icon-circle-btn" id="btnTopMenu" title="Configurações">☰</button>
+        </div>
+      </div>
+
+      <div id="searchBarWrap" class="search-bar-wrap">
+        <input id="searchInput" type="search" placeholder="Pesquisar publicações, salas ou pessoas..." />
+      </div>
+
+      <nav class="fb-tabs" aria-label="Navegação principal">
+        <button type="button" class="fb-tab active" data-view="home">
+          <span>🏠</span>
+          <span>Início</span>
+        </button>
+        <button type="button" class="fb-tab" data-view="friends">
+          <span>👥</span>
+          <span>Amigos</span>
+          <span id="friendsBadge" class="tab-pill">0</span>
+        </button>
+        <button type="button" class="fb-tab" data-view="messages">
+          <span>💬</span>
+          <span>Mensagens</span>
+        </button>
+        <button type="button" class="fb-tab" data-view="publish">
+          <span>🎬</span>
+          <span>Publicar</span>
+        </button>
+        <button type="button" class="fb-tab" data-view="profile">
+          <span>👤</span>
+          <span>Perfil</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ABA 1: INÍCIO -->
+    <main id="view-home" class="view-panel active">
+      <div class="fb-card">
+        <div class="composer-row">
+          <div class="avatar-wrap">
+            <img id="homeUserAvatar" class="avatar" alt="Foto do perfil" />
+            <span class="online-dot-badge"></span>
+          </div>
+          <button type="button" id="quickComposerBtn" class="composer-trigger">
+            Em que estás a pensar?
+          </button>
+          <button type="button" id="quickPhotoBtn" class="photo-shortcut">
+            <span>🖼️</span>
+            <span>Foto</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="feedContainer"></div>
+    </main>
+
+    <!-- ABA 2: AMIGOS + ONLINE -->
+    <section id="view-friends" class="view-panel">
+      <div class="fb-card">
+        <h2 class="section-title">Pessoas Online (<span id="onlineCountSpan">0</span>)</h2>
+        <div id="onlineUsersList" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="fb-card">
+        <h2 class="section-title">Pessoas no Aplicativo</h2>
+        <p class="muted-note">Adicione pessoas que criaram conta para conversarem em uma sala.</p>
+        <div id="allUsersList" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="fb-card">
+        <h2 class="section-title">Meus Amigos</h2>
+        <div id="myFriendsList" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: MENSAGENS + VER TODAS AS SALAS + SENHA + CRIAR NOVA SALA COM AMIGOS -->
+    <section id="view-messages" class="view-panel">
+      <div class="fb-card">
+        <div class="top-action-banner">
+          <h2 class="section-title">Mensagens</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btnToggleAllRooms" class="secondary-btn">
+              Ver salas
+            </button>
+            <button type="button" id="btnToggleCreateRoom" class="secondary-btn blue-soft">
+              + Criar nova sala com amigos
+            </button>
+          </div>
+        </div>
+
+        <div id="roomsDirectoryBox" class="rooms-directory">
+          <strong style="display:block; margin-bottom:8px;">Todas as salas criadas no aplicativo</strong>
+          <div id="allCreatedRoomsList"></div>
+        </div>
+
+        <div id="createRoomBox" class="create-room-box">
+          <strong style="display:block; margin-bottom:6px;">Criar nova sala com amigos</strong>
+          <label class="field-label" for="newRoomNameInput">Nome da sala (ex: Sala de Filmes)</label>
+          <input id="newRoomNameInput" type="text" class="input-control" placeholder="Ex: Sala de Filmes" />
+
+          <label class="field-label" for="newRoomPasswordInput">Senha de acesso da sala (opcional, ex: 2008)</label>
+          <input id="newRoomPasswordInput" type="text" class="input-control" placeholder="Deixe vazio se for aberta ou digite ex: 2008" />
+
+          <div class="field-label">Selecione os amigos para esta sala:</div>
+          <div id="roomFriendsChecklist"></div>
+
+          <button type="button" id="btnConfirmCreateRoom" class="primary-btn">Criar Sala</button>
+        </div>
+
+        <div class="field-label" style="margin-top:2px;">Salas disponíveis (todos começam na sala geral):</div>
+        <div id="roomsListBar" class="room-pills"></div>
+
+        <div id="roomPasswordGate" class="password-gate-box">
+          <strong id="gateRoomTitle" style="display:block; margin-bottom:4px;">Sala protegida por senha</strong>
+          <p class="muted-note" style="margin-bottom:8px;">Digite a senha da sala para entrar, conversar e baixar arquivos.</p>
+          <div style="display:flex; gap:8px;">
+            <input id="roomUnlockPasswordInput" type="password" class="input-control" placeholder="Digite a senha (ex: 2008)" />
+            <button type="button" id="btnUnlockRoom" class="primary-btn" style="width:auto; margin-top:0;">
+              Entrar
+            </button>
+          </div>
+        </div>
+
+        <div id="chatMessagesBox" class="chat-box"></div>
+
+        <label class="field-label" for="chatFileInput">Enviar arquivo/vídeo/foto na sala (opcional)</label>
+        <input id="chatFileInput" type="file" class="input-control" />
+
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <input id="chatMessageInput" type="text" class="input-control" placeholder="Escreva uma mensagem..." />
+          <button type="button" id="btnSendChatMsg" class="primary-btn" style="width:auto; margin-top:0;">
+            Enviar
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: PUBLICAR -->
+    <section id="view-publish" class="view-panel">
+      <div class="fb-card">
+        <h2 class="section-title">Nova Publicação e Vídeo (por Arquivo)</h2>
+        <p class="muted-note">Carregue vídeo ou foto diretamente do seu dispositivo.</p>
+
+        <label class="field-label" for="publishText">Texto da publicação</label>
+        <textarea id="publishText" class="textarea-control" placeholder="Em que estás a pensar?"></textarea>
+
+        <label class="field-label" for="videoFileInput">Carregar Vídeo (Arquivo do dispositivo)</label>
+        <input id="videoFileInput" type="file" accept="video/*" class="input-control" />
+
+        <label class="field-label" for="photoFileInput">Carregar Foto (Arquivo do dispositivo - opcional)</label>
+        <input id="photoFileInput" type="file" accept="image/*" class="input-control" />
+
+        <div id="mediaPreviewBox" style="margin-top:10px;"></div>
+
+        <button type="button" id="btnSubmitPublish" class="primary-btn">Publicar Agora</button>
+      </div>
+    </section>
+
+    <!-- ABA 5: PERFIL -->
+    <section id="view-profile" class="view-panel">
+      <div class="fb-card">
+        <h2 class="section-title">Meu Perfil</h2>
+        <div style="display:flex; align-items:center; gap:12px; margin:12px 0;">
+          <img id="profilePreviewAvatar" class="avatar" style="width:68px; height:68px;" alt="Perfil" />
+          <div>
+            <div id="profileDisplayName" style="font-weight:700; font-size:17px;"></div>
+            <div id="profileDisplayHandle" class="muted-note"></div>
+          </div>
+        </div>
+
+        <label class="field-label" for="profileNameInput">Nome no Perfil (único)</label>
+        <input id="profileNameInput" type="text" class="input-control" placeholder="Seu nome" />
+
+        <label class="field-label" for="profileHandleInput">@Usuário</label>
+        <input id="profileHandleInput" type="text" class="input-control" placeholder="@seunome" />
+
+        <label class="field-label" for="profileBioInput">Bio</label>
+        <input id="profileBioInput" type="text" class="input-control" placeholder="Escreva algo sobre você..." />
+
+        <label class="field-label" for="profilePhotoFile">Alterar Foto de Perfil (Arquivo do dispositivo)</label>
+        <input id="profilePhotoFile" type="file" accept="image/*" class="input-control" />
+
+        <button type="button" id="btnSaveProfile" class="primary-btn">Salvar Perfil</button>
+        <button type="button" id="btnLogoutAccount" class="secondary-btn" style="width:100%; margin-top:8px;">
+          Sair da Conta
+        </button>
+      </div>
+    </section>
+
+    <!-- CONFIGURAÇÕES INTERNAS (botão ☰ no canto superior direito — oculto da tela principal) -->
+    <section id="view-settings" class="view-panel">
+      <div class="fb-card">
+        <h2 class="section-title">Configurações</h2>
+        <p class="muted-note">Configurações internas da conexão e da sala padrão.</p>
+
+        <label class="field-label" for="settingsDefaultRoom">Sala padrão de todos os usuários</label>
+        <input id="settingsDefaultRoom" type="text" class="input-control" />
+
+        <label class="field-label" for="settingsDbEndpoint">Conexão interna do banco de dados</label>
+        <input id="settingsDbEndpoint" type="url" class="input-control" />
+
+        <button type="button" id="btnSaveSettings" class="primary-btn">Guardar Configurações</button>
+        <button type="button" id="btnBackHomeFromSettings" class="secondary-btn" style="width:100%; margin-top:8px;">
+          Voltar ao Início
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toastBox" class="toast-box"></div>
+
+  <script>
+    // Link da base de dados (Google Apps Script /exec) integrado e oculto para conectar todos os usuários automaticamente
+    const DB_ENDPOINT = "https://script.google.com/macros/s/AKfycbyP2mupP7oDPGLKmx3xEkQY8QAvVrieMgV_oG3dDjHSfvz29Xh0krNEqTSB7CelS7hD/exec";
+    const SHARED_ROOM_ID = "geral";
+
+    const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+        <rect width="120" height="120" fill="#1877f2"/>
+        <circle cx="60" cy="46" r="22" fill="#ffffff"/>
+        <path d="M22 106c4-20 20-32 38-32s34 12 38 32" fill="#ffffff"/>
+      </svg>`
+    );
+
+    const KEYS = {
+      dbEndpoint: "sh_db_endpoint_v5",
+      sharedRoom: "sh_shared_room_v5",
+      activeUser: "sh_active_user_v5",
+      registeredAccounts: "sh_registered_accounts_v5",
+      friends: "sh_friends_v5",
+      knownUsers: "sh_known_users_v5",
+      localMedia: "sh_local_media_v5",
+      customRooms: "sh_custom_rooms_v5",
+      unlockedRooms: "sh_unlocked_rooms_v5",
+      roomPasswordsLocal: "sh_room_passwords_local_v5"
+    };
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (_) {}
+    }
+
+    function normalizeName(name) {
+      return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    const state = {
+      authMode: "register",
+      dbEndpoint: localStorage.getItem(KEYS.dbEndpoint) || DB_ENDPOINT,
+      sharedRoom: localStorage.getItem(KEYS.sharedRoom) || SHARED_ROOM_ID,
+      activeChatRoomId: localStorage.getItem(KEYS.sharedRoom) || SHARED_ROOM_ID,
+      pendingLockedRoomId: "",
+      accounts: loadJson(KEYS.registeredAccounts, []),
+      profile: loadJson(KEYS.activeUser, null),
+      friends: loadJson(KEYS.friends, []),
+      knownUsers: loadJson(KEYS.knownUsers, []),
+      localMedia: loadJson(KEYS.localMedia, {}),
+      customRooms: loadJson(KEYS.customRooms, []),
+      unlockedRooms: loadJson(KEYS.unlockedRooms, [SHARED_ROOM_ID]),
+      roomPasswordsLocal: loadJson(KEYS.roomPasswordsLocal, {}),
+      rooms: [],
+      messages: [],
+      posts: [],
+      presence: [],
+      likedIds: loadJson("sh_liked_v5", []),
+      searchQuery: "",
+      draftVideoDataUrl: "",
+      draftVideoName: "",
+      draftPhotoDataUrl: "",
+      draftPhotoName: "",
+      draftChatFileDataUrl: "",
+      draftChatFileName: ""
+    };
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => box.classList.remove("show"), 2500);
+    }
+
+    function showAuthError(msg) {
+      const box = document.getElementById("authErrorBox");
+      box.textContent = msg;
+      box.classList.add("show");
+    }
+
+    function clearAuthError() {
+      const box = document.getElementById("authErrorBox");
+      box.textContent = "";
+      box.classList.remove("show");
+    }
+
+    function escapeHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatRelativeTime(ts) {
+      const diffSec = Math.max(1, Math.floor((Date.now() - (Number(ts) || Date.now())) / 1000));
+      if (diffSec < 60) return "agora";
+      const min = Math.floor(diffSec / 60);
+      if (min < 60) return min + " min";
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return hr + " h";
+      return Math.floor(hr / 24) + " d";
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Falha ao ler arquivo"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function apiGetAll() {
+      const url = new URL(state.dbEndpoint);
+      const res = await fetch(url.toString(), { method: "GET" });
+      const txt = await res.text();
+      return JSON.parse(txt);
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(state.dbEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ ...payload, timestamp: Date.now() })
+      });
+      const txt = await res.text();
+      return JSON.parse(txt);
+    }
+
+    async function pushPresence() {
+      if (!state.profile) return;
+      try {
+        await apiPost({
+          action: "presence",
+          presence: {
+            userId: state.profile.userId,
+            userName: state.profile.userName,
+            userHandle: state.profile.userHandle,
+            roomId: state.sharedRoom,
+            status: "online"
+          }
+        });
+      } catch (_) {}
+    }
+
+    function registerKnownUser(u) {
+      if (!u || !u.userId) return;
+      const idx = state.knownUsers.findIndex((item) => String(item.userId) === String(u.userId));
+      const entry = {
+        userId: String(u.userId),
+        userName: u.userName || "Usuário",
+        userHandle: u.userHandle || "@usuario",
+        avatarDataUrl: u.avatarDataUrl || (idx >= 0 ? state.knownUsers[idx].avatarDataUrl : DEFAULT_AVATAR)
+      };
+      if (idx >= 0) {
+        state.knownUsers[idx] = { ...state.knownUsers[idx], ...entry };
+      } else {
+        state.knownUsers.unshift(entry);
+      }
+      saveJson(KEYS.knownUsers, state.knownUsers);
+    }
+
+    function applyAuthScreenVisibility() {
+      const authScreen = document.getElementById("authScreen");
+      const appShell = document.getElementById("appShell");
+      if (state.profile && state.profile.userName) {
+        authScreen.classList.add("hidden");
+        appShell.classList.add("active");
+      } else {
+        authScreen.classList.remove("hidden");
+        appShell.classList.remove("active");
+      }
+    }
+
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      clearAuthError();
+      const isReg = mode === "register";
+      document.getElementById("modeRegisterBtn").classList.toggle("active", isReg);
+      document.getElementById("modeLoginBtn").classList.toggle("active", !isReg);
+      document.getElementById("btnAuthSubmit").textContent = isReg ? "Criar Conta e Entrar" : "Entrar";
+      document.getElementById("authSubtitle").textContent = isReg
+        ? "Cada nome de usuário é único: não é permitido repetir."
+        : "Digite o nome e a senha da sua conta existente.";
+    }
+
+    function findLocalAccountByName(name) {
+      const target = normalizeName(name);
+      if (!target) return null;
+      return state.accounts.find((acc) => normalizeName(acc.userName) === target) || null;
+    }
+
+    async function handleAuthSubmit() {
+      clearAuthError();
+      const rawName = document.getElementById("authUsernameInput").value.trim().replace(/\s+/g, " ");
+      const password = document.getElementById("authPasswordInput").value;
+      const submitBtn = document.getElementById("btnAuthSubmit");
+
+      if (!rawName) {
+        showAuthError("Digite o nome do usuário.");
+        return;
+      }
+      if (!password || password.length < 3) {
+        showAuthError("Digite uma senha para o usuário (mínimo 3 caracteres).");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      const prevLabel = submitBtn.textContent;
+      submitBtn.textContent = "Conectando...";
+
+      try {
+        if (state.authMode === "register") {
+          if (findLocalAccountByName(rawName)) {
+            showAuthError("Já existe um usuário com esse nome. Escolha outro nome ou mude para 'Já tenho conta'.");
+            return;
+          }
+
+          const slug = normalizeName(rawName).replace(/[^a-z0-9]/g, "") || "usuario";
+          const draftUser = {
+            userId: "usr_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5),
+            userName: rawName,
+            userHandle: "@" + slug,
+            password: password,
+            bio: "",
+            avatarDataUrl: DEFAULT_AVATAR
+          };
+
+          // Valida e cria conta única direto no banco de dados do Google Sheets
+          const res = await apiPost({ action: "register_user", user: draftUser });
+          if (!res || !res.ok) {
+            showAuthError((res && res.error) || "Já existe um usuário com esse nome.");
+            return;
+          }
+
+          const createdUser = {
+            ...draftUser,
+            ...(res.user || {}),
+            password: password,
+            avatarDataUrl: (res.user && res.user.avatarDataUrl) || DEFAULT_AVATAR
+          };
+
+          state.accounts.push(createdUser);
+          saveJson(KEYS.registeredAccounts, state.accounts);
+
+          state.profile = { ...createdUser };
+          saveJson(KEYS.activeUser, state.profile);
+          registerKnownUser(state.profile);
+
+          applyAuthScreenVisibility();
+          renderAll();
+          await pushPresence();
+          await syncDatabase();
+          showToast("Conta criada com sucesso!");
+        } else {
+          // Valida login no servidor Google Sheets
+          const res = await apiPost({
+            action: "login_user",
+            user: { userName: rawName, password: password }
+          });
+
+          if (!res || !res.ok || !res.user) {
+            showAuthError((res && res.error) || "Nome ou senha incorretos.");
+            return;
+          }
+
+          const loggedUser = {
+            userId: res.user.userId,
+            userName: res.user.userName,
+            userHandle: res.user.userHandle || ("@" + (normalizeName(res.user.userName).replace(/[^a-z0-9]/g, "") || "usuario")),
+            password: password,
+            bio: res.user.bio || "",
+            avatarDataUrl: res.user.avatarDataUrl || DEFAULT_AVATAR
+          };
+
+          const existingIdx = state.accounts.findIndex((a) => String(a.userId) === String(loggedUser.userId));
+          if (existingIdx >= 0) {
+            state.accounts[existingIdx] = loggedUser;
+          } else {
+            state.accounts.push(loggedUser);
+          }
+          saveJson(KEYS.registeredAccounts, state.accounts);
+
+          state.profile = { ...loggedUser };
+          saveJson(KEYS.activeUser, state.profile);
+          registerKnownUser(state.profile);
+
+          applyAuthScreenVisibility();
+          renderAll();
+          await pushPresence();
+          await syncDatabase();
+          showToast("Bem-vindo, " + state.profile.userName + "!");
+        }
+      } catch (err) {
+        showAuthError("Erro ao conectar ao servidor: " + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = prevLabel;
+      }
+    }
+
+    function extractRoomPassword(room) {
+      if (!room) return "";
+      if (room.password) return String(room.password);
+      const t = String(room.type || "");
+      if (t.startsWith("pw:")) return t.slice(3);
+      if (state.roomPasswordsLocal[String(room.id)]) return String(state.roomPasswordsLocal[String(room.id)]);
+      return "";
+    }
+
+    async function syncDatabase() {
+      try {
+        const data = await apiGetAll();
+        if (!data || !data.ok) return;
+
+        state.posts = Array.isArray(data.posts) ? data.posts : [];
+        state.presence = Array.isArray(data.presence) ? data.presence : [];
+        state.messages = Array.isArray(data.messages) ? data.messages : [];
+        state.rooms = Array.isArray(data.rooms) ? data.rooms : [];
+
+        if (Array.isArray(data.users)) {
+          data.users.forEach((u) => registerKnownUser(u));
+        }
+
+        state.rooms.forEach((r) => {
+          const pw = extractRoomPassword(r);
+          if (pw && r.id) {
+            state.roomPasswordsLocal[String(r.id)] = pw;
+          }
+        });
+        saveJson(KEYS.roomPasswordsLocal, state.roomPasswordsLocal);
+
+        state.presence.forEach((p) => registerKnownUser(p));
+        state.posts.forEach((post) => {
+          if (post.authorId) {
+            registerKnownUser({
+              userId: post.authorId,
+              userName: post.authorName,
+              userHandle: post.authorHandle
+            });
+          }
+        });
+        if (state.profile) {
+          registerKnownUser(state.profile);
+        }
+
+        renderAll();
+      } catch (err) {
+        console.warn("Erro ao sincronizar:", err);
+      }
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll(".view-panel").forEach((panel) => {
+        panel.classList.toggle("active", panel.id === "view-" + viewName);
+      });
+      document.querySelectorAll(".fb-tab").forEach((tab) => {
+        tab.classList.toggle("active", tab.dataset.view === viewName);
+      });
+      if (viewName === "messages") {
+        renderRoomFriendsChecklist();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderProfileUi() {
+      if (!state.profile) return;
+      const av = state.profile.avatarDataUrl || DEFAULT_AVATAR;
+      document.getElementById("homeUserAvatar").src = av;
+      document.getElementById("profilePreviewAvatar").src = av;
+      document.getElementById("profileDisplayName").textContent = state.profile.userName;
+      document.getElementById("profileDisplayHandle").textContent = state.profile.userHandle;
+      document.getElementById("profileNameInput").value = state.profile.userName;
+      document.getElementById("profileHandleInput").value = state.profile.userHandle;
+      document.getElementById("profileBioInput").value = state.profile.bio || "";
+      document.getElementById("settingsDefaultRoom").value = state.sharedRoom;
+      document.getElementById("settingsDbEndpoint").value = state.dbEndpoint;
+    }
+
+    function resolvePostMedia(post) {
+      const local = state.localMedia[post.id] || {};
+      const videoSrc = local.videoDataUrl || (String(post.videoUrl || "").startsWith("data:video") ? post.videoUrl : "");
+      const photoSrc = local.photoDataUrl || (String(post.videoUrl || "").startsWith("data:image") ? post.videoUrl : "");
+      return { videoSrc, photoSrc, hasLocalUnuploadedVideo: Boolean(post.videoName && !videoSrc) };
+    }
+
+    function renderFeed() {
+      const container = document.getElementById("feedContainer");
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const list = [...state.posts]
+        .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0))
+        .filter((p) => {
+          if (!q) return true;
+          return (
+            String(p.text || "").toLowerCase().includes(q) ||
+            String(p.authorName || "").toLowerCase().includes(q) ||
+            String(p.authorHandle || "").toLowerCase().includes(q)
+          );
+        });
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="fb-card">
+            <p class="muted-note" style="text-align:center; padding:12px 0;">
+              Nenhuma publicação ainda. Toque em <strong>Publicar</strong> para criar a primeira!
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list
+        .map((post) => {
+          const likes = Number(post.likes) || 0;
+          const isLiked = state.likedIds.includes(String(post.id));
+          const known = state.knownUsers.find((u) => String(u.userId) === String(post.authorId));
+          const authorAvatar = (known && known.avatarDataUrl) || DEFAULT_AVATAR;
+          const { videoSrc, photoSrc, hasLocalUnuploadedVideo } = resolvePostMedia(post);
+
+          let mediaHtml = "";
+          if (videoSrc) {
+            mediaHtml = `<div class="post-media-box"><video controls playsinline preload="metadata" src="${escapeHtml(videoSrc)}"></video></div>`;
+          } else if (photoSrc) {
+            mediaHtml = `<div class="post-media-box"><img src="${escapeHtml(photoSrc)}" alt="Foto da publicação" /></div>`;
+          } else if (hasLocalUnuploadedVideo) {
+            mediaHtml = `<div class="post-media-box"><p class="muted-note">🎬 Vídeo: <strong>${escapeHtml(post.videoName)}</strong></p></div>`;
+          }
+
+          return `
+            <article class="fb-card">
+              <div class="post-header">
+                <div class="post-author-row">
+                  <img class="avatar" src="${escapeHtml(authorAvatar)}" alt="" />
+                  <div>
+                    <div class="post-name">
+                      <span>${escapeHtml(post.authorName || "Usuário")}</span>
+                      <span class="verified-badge">✓</span>
+                    </div>
+                    <div class="post-meta">${escapeHtml(formatRelativeTime(post.createdAt))} · 🌐</div>
+                  </div>
+                </div>
+                <span class="muted-note">•••</span>
+              </div>
+
+              ${post.text ? `<p class="post-body-text">${escapeHtml(post.text)}</p>` : ""}
+              ${mediaHtml}
+
+              <div class="post-stats">
+                <span>👍 ${likes}</span>
+                <span>${escapeHtml(post.authorHandle || "")}</span>
+              </div>
+
+              <div class="post-actions-bar">
+                <button type="button" class="post-action-btn ${isLiked ? "liked" : ""}" onclick="toggleLike('${escapeHtml(post.id)}')">
+                  👍 Gosto
+                </button>
+                <button type="button" class="post-action-btn" onclick="switchView('publish')">
+                  🎬 Publicar
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function renderFriendsAndOnline() {
+      if (!state.profile) return;
+      const onlineIds = new Set(state.presence.map((p) => String(p.userId)));
+      onlineIds.add(String(state.profile.userId));
+
+      const onlineUsers = state.knownUsers.filter((u) => onlineIds.has(String(u.userId)));
+      document.getElementById("onlineCountSpan").textContent = String(onlineUsers.length);
+      document.getElementById("friendsBadge").textContent = String(state.friends.length);
+
+      const q = state.searchQuery.trim().toLowerCase();
+      const filteredUsers = state.knownUsers.filter((u) => {
+        if (String(u.userId) === String(state.profile.userId)) return false;
+        if (!q) return true;
+        return (
+          String(u.userName || "").toLowerCase().includes(q) ||
+          String(u.userHandle || "").toLowerCase().includes(q)
+        );
+      });
+
+      const onlineEl = document.getElementById("onlineUsersList");
+      onlineEl.innerHTML = onlineUsers.length
+        ? onlineUsers
+            .map((u) => `
+              <div class="user-row">
+                <div class="user-row-left">
+                  <div class="avatar-wrap">
+                    <img class="avatar" src="${escapeHtml(u.avatarDataUrl || DEFAULT_AVATAR)}" alt="" />
+                    <span class="online-dot-badge"></span>
+                  </div>
+                  <div>
+                    <div style="font-weight:700;">${escapeHtml(u.userName)}</div>
+                    <div class="muted-note">${escapeHtml(u.userHandle)} · Online</div>
+                  </div>
+                </div>
+              </div>
+            `)
+            .join("")
+        : `<p class="muted-note">Ninguém online no momento.</p>`;
+
+      const allEl = document.getElementById("allUsersList");
+      allEl.innerHTML = filteredUsers.length
+        ? filteredUsers
+            .map((u) => {
+              const isFriend = state.friends.includes(String(u.userId));
+              return `
+                <div class="user-row">
+                  <div class="user-row-left">
+                    <img class="avatar" src="${escapeHtml(u.avatarDataUrl || DEFAULT_AVATAR)}" alt="" />
+                    <div>
+                      <div style="font-weight:700;">${escapeHtml(u.userName)}</div>
+                      <div class="muted-note">${escapeHtml(u.userHandle)}</div>
+                    </div>
+                  </div>
+                  <button type="button" class="secondary-btn ${isFriend ? "blue-soft" : ""}" onclick="toggleFriend('${escapeHtml(u.userId)}')">
+                    ${isFriend ? "Amigo ✓" : "+ Adicionar"}
+                  </button>
+                </div>
+              `;
+            })
+            .join("")
+        : `<p class="muted-note">Nenhuma outra pessoa encontrada.</p>`;
+
+      const myFriendsEl = document.getElementById("myFriendsList");
+      const friendProfiles = state.knownUsers.filter((u) => state.friends.includes(String(u.userId)));
+      myFriendsEl.innerHTML = friendProfiles.length
+        ? friendProfiles
+            .map((u) => `
+              <div class="user-row">
+                <div class="user-row-left">
+                  <img class="avatar" src="${escapeHtml(u.avatarDataUrl || DEFAULT_AVATAR)}" alt="" />
+                  <div>
+                    <div style="font-weight:700;">${escapeHtml(u.userName)}</div>
+                    <div class="muted-note">${escapeHtml(u.userHandle)}</div>
+                  </div>
+                </div>
+                <button type="button" class="secondary-btn" onclick="toggleFriend('${escapeHtml(u.userId)}')">Remover</button>
+              </div>
+            `)
+            .join("")
+        : `<p class="muted-note">Adicione amigos acima para criar uma sala com eles.</p>`;
+    }
+
+    function getAllCreatedRooms() {
+      const map = new Map();
+      map.set(state.sharedRoom, {
+        id: state.sharedRoom,
+        name: "Sala Geral (" + state.sharedRoom + ")",
+        password: "",
+        createdBy: "Sistema"
+      });
+
+      state.customRooms.forEach((r) => {
+        if (!r || !r.id) return;
+        const idStr = String(r.id);
+        map.set(idStr, {
+          id: idStr,
+          name: r.name || idStr,
+          password: extractRoomPassword(r),
+          createdBy: r.createdBy || ""
+        });
+      });
+
+      state.rooms.forEach((r) => {
+        if (!r || !r.id) return;
+        const idStr = String(r.id);
+        const prev = map.get(idStr) || {};
+        map.set(idStr, {
+          id: idStr,
+          name: r.name || prev.name || idStr,
+          password: extractRoomPassword(r) || prev.password || "",
+          createdBy: r.createdBy || prev.createdBy || ""
+        });
+      });
+
+      return Array.from(map.values());
+    }
+
+    function isRoomUnlocked(room) {
+      if (!room || !state.profile) return true;
+      const pw = extractRoomPassword(room);
+      if (!pw) return true;
+      if (String(room.createdBy) === String(state.profile.userId)) return true;
+      return state.unlockedRooms.includes(String(room.id));
+    }
+
+    function renderAllCreatedRoomsDirectory() {
+      const box = document.getElementById("allCreatedRoomsList");
+      const q = state.searchQuery.trim().toLowerCase();
+      const rooms = getAllCreatedRooms().filter((r) => !q || String(r.name).toLowerCase().includes(q));
+
+      if (!rooms.length) {
+        box.innerHTML = `<p class="muted-note">Nenhuma sala criada ainda.</p>`;
+        return;
+      }
+
+      box.innerHTML = rooms
+        .map((r) => {
+          const hasPw = Boolean(extractRoomPassword(r));
+          const unlocked = isRoomUnlocked(r);
+          return `
+            <div class="room-card-item">
+              <div>
+                <strong>${escapeHtml(r.name)}</strong>
+                <div class="muted-note">${hasPw ? (unlocked ? "🔓 Desbloqueada" : "🔒 Protegida por senha") : "🌐 Sala aberta"}</div>
+              </div>
+              <button type="button" class="secondary-btn blue-soft" onclick="requestOpenRoom('${escapeHtml(r.id)}')">
+                ${hasPw && !unlocked ? "Digitar senha" : "Entrar"}
+              </button>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderRoomFriendsChecklist() {
+      if (!state.profile) return;
+      const box = document.getElementById("roomFriendsChecklist");
+      const friendProfiles = state.knownUsers.filter((u) => state.friends.includes(String(u.userId)));
+      if (!friendProfiles.length) {
+        box.innerHTML = `<p class="muted-note">Adicione amigos na aba Amigos primeiro.</p>`;
+        return;
+      }
+      box.innerHTML = friendProfiles
+        .map((u) => `
+          <label class="friend-check-item">
+            <input type="checkbox" class="room-friend-cb" value="${escapeHtml(u.userId)}" />
+            <span><strong>${escapeHtml(u.userName)}</strong> (${escapeHtml(u.userHandle)})</span>
+          </label>
+        `)
+        .join("");
+    }
+
+    function resolveMessageMedia(msg) {
+      const local = state.localMedia[msg.id] || {};
+      const src = local.fileDataUrl || local.videoDataUrl || local.photoDataUrl || msg.videoUrl || "";
+      const name = msg.videoName || local.fileName || "arquivo";
+      const isVideo = src.startsWith("data:video") || /\.(mp4|webm|mov|mkv)(\?|$)/i.test(name);
+      const isImage = src.startsWith("data:image") || /\.(jpg|jpeg|png|gif|webp)(\?|$)/i.test(name);
+      return { src, name, isVideo, isImage };
+    }
+
+    function renderMessagesView() {
+      if (!state.profile) return;
+      const rooms = getAllCreatedRooms();
+      const currentRoom = rooms.find((r) => String(r.id) === String(state.activeChatRoomId)) || rooms[0];
+      if (currentRoom) {
+        state.activeChatRoomId = currentRoom.id;
+      }
+
+      const bar = document.getElementById("roomsListBar");
+      bar.innerHTML = rooms
+        .map((r) => {
+          const hasPw = Boolean(extractRoomPassword(r));
+          const unlocked = isRoomUnlocked(r);
+          return `
+            <button type="button" class="room-pill ${String(r.id) === String(state.activeChatRoomId) ? "active" : ""}" onclick="requestOpenRoom('${escapeHtml(r.id)}')">
+              ${hasPw && !unlocked ? "🔒 " : ""}${escapeHtml(r.name)}
+            </button>
+          `;
+        })
+        .join("");
+
+      const gate = document.getElementById("roomPasswordGate");
+      const chatBox = document.getElementById("chatMessagesBox");
+      const locked = currentRoom && !isRoomUnlocked(currentRoom);
+
+      if (locked) {
+        state.pendingLockedRoomId = currentRoom.id;
+        document.getElementById("gateRoomTitle").textContent = `Sala protegida: ${currentRoom.name}`;
+        gate.classList.add("open");
+        chatBox.innerHTML = `<p class="muted-note" style="text-align:center;">Digite a senha da sala para ver as mensagens e baixar arquivos.</p>`;
+        return;
+      }
+
+      gate.classList.remove("open");
+
+      const roomMsgs = state.messages
+        .filter((m) => String(m.roomId) === String(state.activeChatRoomId))
+        .sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+
+      chatBox.innerHTML = roomMsgs.length
+        ? roomMsgs
+            .map((m) => {
+              const isMine = String(m.senderId) === String(state.profile.userId);
+              const { src, name, isVideo, isImage } = resolveMessageMedia(m);
+              let mediaHtml = "";
+
+              if (src) {
+                if (isVideo) {
+                  mediaHtml = `
+                    <div class="msg-media">
+                      <video controls playsinline preload="metadata" src="${escapeHtml(src)}"></video>
+                      <a class="download-btn" href="${escapeHtml(src)}" download="${escapeHtml(name)}">⬇️ Baixar vídeo</a>
+                    </div>
+                  `;
+                } else if (isImage) {
+                  mediaHtml = `
+                    <div class="msg-media">
+                      <img src="${escapeHtml(src)}" alt="${escapeHtml(name)}" />
+                      <a class="download-btn" href="${escapeHtml(src)}" download="${escapeHtml(name)}">⬇️ Baixar imagem</a>
+                    </div>
+                  `;
+                } else {
+                  mediaHtml = `
+                    <div class="msg-media">
+                      <a class="download-btn" href="${escapeHtml(src)}" download="${escapeHtml(name)}">⬇️ Baixar ${escapeHtml(name)}</a>
+                    </div>
+                  `;
+                }
+              } else if (m.videoName) {
+                mediaHtml = `<div class="msg-media"><span class="muted-note">📎 Arquivo: <strong>${escapeHtml(m.videoName)}</strong></span></div>`;
+              }
+
+              return `
+                <div class="msg-bubble ${isMine ? "mine" : ""}">
+                  <div class="msg-sender">${escapeHtml(m.senderName || "Usuário")} · ${escapeHtml(formatRelativeTime(m.createdAt))}</div>
+                  ${m.text ? `<p class="msg-text">${escapeHtml(m.text)}</p>` : ""}
+                  ${mediaHtml}
+                </div>
+              `;
+            })
+            .join("")
+        : `<p class="muted-note" style="text-align:center;">Sem mensagens nesta sala ainda.</p>`;
+    }
+
+    function renderAll() {
+      renderProfileUi();
+      renderFeed();
+      renderFriendsAndOnline();
+      renderAllCreatedRoomsDirectory();
+      renderMessagesView();
+    }
+
+    window.requestOpenRoom = function (roomId) {
+      const rooms = getAllCreatedRooms();
+      const room = rooms.find((r) => String(r.id) === String(roomId));
+      if (!room) return;
+
+      state.activeChatRoomId = room.id;
+      if (!isRoomUnlocked(room)) {
+        state.pendingLockedRoomId = room.id;
+        document.getElementById("roomUnlockPasswordInput").value = "";
+        renderMessagesView();
+        document.getElementById("roomUnlockPasswordInput").focus();
+        return;
+      }
+
+      renderMessagesView();
+    };
+
+    window.toggleFriend = function (targetId) {
+      const idStr = String(targetId);
+      const exists = state.friends.includes(idStr);
+      state.friends = exists
+        ? state.friends.filter((id) => id !== idStr)
+        : [...state.friends, idStr];
+      saveJson(KEYS.friends, state.friends);
+      renderFriendsAndOnline();
+      renderRoomFriendsChecklist();
+      showToast(exists ? "Removido dos amigos." : "Amigo adicionado!");
+    };
+
+    window.toggleLike = async function (postId) {
+      const target = state.posts.find((p) => String(p.id) === String(postId));
+      if (!target) return;
+
+      const idStr = String(postId);
+      const alreadyLiked = state.likedIds.includes(idStr);
+      const nextLikes = Math.max(0, (Number(target.likes) || 0) + (alreadyLiked ? -1 : 1));
+
+      state.likedIds = alreadyLiked
+        ? state.likedIds.filter((x) => x !== idStr)
+        : [...state.likedIds, idStr];
+      saveJson("sh_liked_v5", state.likedIds);
+
+      target.likes = nextLikes;
+      renderFeed();
+
+      try {
+        await apiPost({ action: "update_post", post: { ...target, likes: nextLikes } });
+      } catch (_) {}
+    };
+
+    function bindEvents() {
+      document.getElementById("modeRegisterBtn").addEventListener("click", () => setAuthMode("register"));
+      document.getElementById("modeLoginBtn").addEventListener("click", () => setAuthMode("login"));
+      document.getElementById("btnAuthSubmit").addEventListener("click", handleAuthSubmit);
+
+      document.querySelectorAll(".fb-tab").forEach((btn) => {
+        btn.addEventListener("click", () => switchView(btn.dataset.view));
+      });
+
+      document.getElementById("btnTopPlus").addEventListener("click", () => switchView("publish"));
+      document.getElementById("quickComposerBtn").addEventListener("click", () => switchView("publish"));
+      document.getElementById("quickPhotoBtn").addEventListener("click", () => {
+        switchView("publish");
+        document.getElementById("photoFileInput").click();
+      });
+
+      document.getElementById("btnTopMenu").addEventListener("click", () => switchView("settings"));
+      document.getElementById("btnBackHomeFromSettings").addEventListener("click", () => switchView("home"));
+
+      document.getElementById("btnTopSearch").addEventListener("click", () => {
+        const wrap = document.getElementById("searchBarWrap");
+        wrap.classList.toggle("open");
+        if (wrap.classList.contains("open")) {
+          document.getElementById("searchInput").focus();
+        }
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value || "";
+        renderFeed();
+        renderFriendsAndOnline();
+        renderAllCreatedRoomsDirectory();
+      });
+
+      document.getElementById("btnToggleAllRooms").addEventListener("click", () => {
+        renderAllCreatedRoomsDirectory();
+        document.getElementById("roomsDirectoryBox").classList.toggle("open");
+      });
+
+      document.getElementById("btnUnlockRoom").addEventListener("click", () => {
+        const targetId = state.pendingLockedRoomId || state.activeChatRoomId;
+        const rooms = getAllCreatedRooms();
+        const room = rooms.find((r) => String(r.id) === String(targetId));
+        const typedPw = document.getElementById("roomUnlockPasswordInput").value.trim();
+        const expectedPw = extractRoomPassword(room);
+
+        if (!expectedPw || typedPw === expectedPw) {
+          if (!state.unlockedRooms.includes(String(targetId))) {
+            state.unlockedRooms.push(String(targetId));
+            saveJson(KEYS.unlockedRooms, state.unlockedRooms);
+          }
+          state.activeChatRoomId = targetId;
+          state.pendingLockedRoomId = "";
+          renderMessagesView();
+          showToast("Acesso liberado à sala!");
+        } else {
+          showToast("Senha incorreta para esta sala.");
+        }
+      });
+
+      document.getElementById("btnToggleCreateRoom").addEventListener("click", () => {
+        renderRoomFriendsChecklist();
+        document.getElementById("createRoomBox").classList.toggle("open");
+      });
+
+      document.getElementById("btnConfirmCreateRoom").addEventListener("click", async () => {
+        if (!state.profile) return;
+        const selectedIds = Array.from(document.querySelectorAll(".room-friend-cb:checked")).map((cb) => cb.value);
+        const customName = document.getElementById("newRoomNameInput").value.trim();
+        const roomPassword = document.getElementById("newRoomPasswordInput").value.trim();
+
+        if (!customName && !selectedIds.length) {
+          showToast("Digite um nome para a sala ou selecione amigos.");
+          return;
+        }
+
+        const names = selectedIds
+          .map((id) => {
+            const u = state.knownUsers.find((item) => String(item.userId) === String(id));
+            return u ? u.userName : "Amigo";
+          })
+          .join(", ");
+
+        const roomId = "room_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5);
+        const roomName = customName || ("Sala: " + names);
+        const members = Array.from(new Set([String(state.profile.userId), ...selectedIds]));
+
+        const roomRecord = {
+          id: roomId,
+          name: roomName,
+          type: roomPassword ? "pw:" + roomPassword : "group",
+          code: roomId.slice(-6).toUpperCase(),
+          createdBy: state.profile.userId,
+          password: roomPassword,
+          members
+        };
+
+        if (roomPassword) {
+          state.roomPasswordsLocal[roomId] = roomPassword;
+          saveJson(KEYS.roomPasswordsLocal, state.roomPasswordsLocal);
+        }
+        if (!state.unlockedRooms.includes(roomId)) {
+          state.unlockedRooms.push(roomId);
+          saveJson(KEYS.unlockedRooms, state.unlockedRooms);
+        }
+
+        state.customRooms.push(roomRecord);
+        saveJson(KEYS.customRooms, state.customRooms);
+        state.activeChatRoomId = roomId;
+
+        document.getElementById("newRoomNameInput").value = "";
+        document.getElementById("newRoomPasswordInput").value = "";
+        document.getElementById("createRoomBox").classList.remove("open");
+
+        try {
+          await apiPost({ action: "create_room", room: roomRecord });
+        } catch (_) {}
+
+        renderAllCreatedRoomsDirectory();
+        renderMessagesView();
+        showToast("Sala criada!");
+      });
+
+      document.getElementById("chatFileInput").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        state.draftChatFileName = file.name;
+        try {
+          state.draftChatFileDataUrl = await fileToDataUrl(file);
+        } catch {
+          showToast("Não foi possível ler o arquivo.");
+        }
+      });
+
+      document.getElementById("btnSendChatMsg").addEventListener("click", async () => {
+        if (!state.profile) return;
+        const currentRoom = getAllCreatedRooms().find((r) => String(r.id) === String(state.activeChatRoomId));
+        if (currentRoom && !isRoomUnlocked(currentRoom)) {
+          showToast("Digite a senha da sala primeiro.");
+          return;
+        }
+
+        const input = document.getElementById("chatMessageInput");
+        const text = input.value.trim();
+        if (!text && !state.draftChatFileName) return;
+
+        const msgId = "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+        const canEmbed = state.draftChatFileDataUrl && state.draftChatFileDataUrl.length < 350000;
+
+        if (state.draftChatFileDataUrl) {
+          state.localMedia[msgId] = {
+            fileDataUrl: state.draftChatFileDataUrl,
+            fileName: state.draftChatFileName
+          };
+          saveJson(KEYS.localMedia, state.localMedia);
+        }
+
+        const msgObj = {
+          id: msgId,
+          roomId: state.activeChatRoomId,
+          senderId: state.profile.userId,
+          senderName: state.profile.userName,
+          senderHandle: state.profile.userHandle,
+          text: text || (state.draftChatFileName ? "Arquivo: " + state.draftChatFileName : ""),
+          videoUrl: canEmbed ? state.draftChatFileDataUrl : "",
+          videoName: state.draftChatFileName || "",
+          createdAt: Date.now()
+        };
+
+        input.value = "";
+        document.getElementById("chatFileInput").value = "";
+        state.draftChatFileDataUrl = "";
+        state.draftChatFileName = "";
+
+        state.messages.push(msgObj);
+        renderMessagesView();
+
+        try {
+          await apiPost({ action: "create_message", message: msgObj });
+          await syncDatabase();
+        } catch (_) {
+          showToast("Erro ao enviar mensagem.");
+        }
+      });
+
+      document.getElementById("videoFileInput").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        state.draftVideoName = file.name;
+        try {
+          state.draftVideoDataUrl = await fileToDataUrl(file);
+          document.getElementById("mediaPreviewBox").innerHTML = `
+            <video controls playsinline src="${escapeHtml(state.draftVideoDataUrl)}" style="width:100%; max-height:260px; border-radius:8px; background:#000;"></video>
+            <p class="muted-note">Vídeo: ${escapeHtml(file.name)}</p>
+          `;
+        } catch {
+          showToast("Erro ao carregar vídeo.");
+        }
+      });
+
+      document.getElementById("photoFileInput").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        state.draftPhotoName = file.name;
+        try {
+          state.draftPhotoDataUrl = await fileToDataUrl(file);
+          document.getElementById("mediaPreviewBox").innerHTML = `
+            <img src="${escapeHtml(state.draftPhotoDataUrl)}" alt="Prévia" style="width:100%; max-height:260px; object-fit:cover; border-radius:8px;" />
+            <p class="muted-note">Foto: ${escapeHtml(file.name)}</p>
+          `;
+        } catch {
+          showToast("Erro ao carregar foto.");
+        }
+      });
+
+      document.getElementById("btnSubmitPublish").addEventListener("click", async () => {
+        if (!state.profile) return;
+        const text = document.getElementById("publishText").value.trim();
+        if (!text && !state.draftVideoDataUrl && !state.draftPhotoDataUrl && !state.draftVideoName) {
+          showToast("Escreva algo ou escolha um vídeo/foto do dispositivo.");
+          return;
+        }
+
+        const postId = "post_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        const canEmbedVideoInSheet = state.draftVideoDataUrl && state.draftVideoDataUrl.length < 350000;
+        const sheetVideoUrl = canEmbedVideoInSheet ? state.draftVideoDataUrl : (state.draftPhotoDataUrl || "");
+
+        if (state.draftVideoDataUrl || state.draftPhotoDataUrl) {
+          state.localMedia[postId] = {
+            videoDataUrl: state.draftVideoDataUrl || "",
+            photoDataUrl: state.draftPhotoDataUrl || ""
+          };
+          saveJson(KEYS.localMedia, state.localMedia);
+        }
+
+        const newPost = {
+          id: postId,
+          authorId: state.profile.userId,
+          authorName: state.profile.userName,
+          authorHandle: state.profile.userHandle,
+          text,
+          videoUrl: sheetVideoUrl,
+          videoName: state.draftVideoName || state.draftPhotoName || "",
+          likes: 0,
+          comments: [],
+          createdAt: Date.now()
+        };
+
+        try {
+          const res = await apiPost({ action: "create_post", post: newPost });
+          if (!res || !res.ok) throw new Error((res && res.error) || "Erro ao publicar");
+
+          document.getElementById("publishText").value = "";
+          document.getElementById("videoFileInput").value = "";
+          document.getElementById("photoFileInput").value = "";
+          document.getElementById("mediaPreviewBox").innerHTML = "";
+          state.draftVideoDataUrl = "";
+          state.draftVideoName = "";
+          state.draftPhotoDataUrl = "";
+          state.draftPhotoName = "";
+
+          showToast("Publicado!");
+          switchView("home");
+          await syncDatabase();
+        } catch (err) {
+          showToast("Erro ao publicar: " + err.message);
+        }
+      });
+
+      document.getElementById("profilePhotoFile").addEventListener("change", async (e) => {
+        if (!state.profile) return;
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          state.profile.avatarDataUrl = await fileToDataUrl(file);
+          document.getElementById("profilePreviewAvatar").src = state.profile.avatarDataUrl;
+          showToast("Foto selecionada. Toque em Salvar Perfil.");
+        } catch {
+          showToast("Erro ao carregar foto.");
+        }
+      });
+
+      document.getElementById("btnSaveProfile").addEventListener("click", async () => {
+        if (!state.profile) return;
+        const nameVal = (document.getElementById("profileNameInput").value.trim() || "Usuário").replace(/\s+/g, " ");
+        const handleRaw = document.getElementById("profileHandleInput").value.trim() || "@usuario";
+        const handleVal = handleRaw.startsWith("@") ? handleRaw : "@" + handleRaw;
+        const bioVal = document.getElementById("profileBioInput").value.trim();
+
+        try {
+          const res = await apiPost({
+            action: "update_profile",
+            user: {
+              userId: state.profile.userId,
+              userName: nameVal,
+              userHandle: handleVal,
+              password: state.profile.password || "",
+              bio: bioVal,
+              avatarDataUrl: state.profile.avatarDataUrl && state.profile.avatarDataUrl.length < 300000 ? state.profile.avatarDataUrl : ""
+            }
+          });
+
+          if (res && res.ok === false) {
+            showToast(res.error || "Não foi possível atualizar o perfil.");
+            return;
+          }
+        } catch (_) {}
+
+        state.profile = { ...state.profile, userName: nameVal, userHandle: handleVal, bio: bioVal };
+        saveJson(KEYS.activeUser, state.profile);
+
+        const accIdx = state.accounts.findIndex((a) => String(a.userId) === String(state.profile.userId));
+        if (accIdx >= 0) {
+          state.accounts[accIdx] = { ...state.accounts[accIdx], ...state.profile };
+          saveJson(KEYS.registeredAccounts, state.accounts);
+        }
+
+        registerKnownUser(state.profile);
+        renderAll();
+        await pushPresence();
+        showToast("Perfil salvo!");
+      });
+
+      document.getElementById("btnLogoutAccount").addEventListener("click", () => {
+        state.profile = null;
+        localStorage.removeItem(KEYS.activeUser);
+        document.getElementById("authUsernameInput").value = "";
+        document.getElementById("authPasswordInput").value = "";
+        setAuthMode("login");
+        applyAuthScreenVisibility();
+      });
+
+      document.getElementById("btnSaveSettings").addEventListener("click", async () => {
+        const nextRoom = document.getElementById("settingsDefaultRoom").value.trim() || SHARED_ROOM_ID;
+        const nextEndpoint = document.getElementById("settingsDbEndpoint").value.trim() || DB_ENDPOINT;
+
+        state.sharedRoom = nextRoom;
+        state.activeChatRoomId = nextRoom;
+        state.dbEndpoint = nextEndpoint;
+
+        localStorage.setItem(KEYS.sharedRoom, state.sharedRoom);
+        localStorage.setItem(KEYS.dbEndpoint, state.dbEndpoint);
+
+        await pushPresence();
+        await syncDatabase();
+        showToast("Configurações salvas!");
+      });
+    }
+
+    (async function init() {
+      bindEvents();
+      applyAuthScreenVisibility();
+      if (state.profile) {
+        registerKnownUser(state.profile);
+        renderAll();
+        await pushPresence();
+      }
+      await syncDatabase();
+
+      setInterval(pushPresence, 45000);
+      setInterval(syncDatabase, 15000);
+    })();
+  </script>
+</body>
+</html>
